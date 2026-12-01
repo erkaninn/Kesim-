@@ -91,6 +91,8 @@ label.chk input{width:22px;height:22px;flex:none;padding:0}
 .tile.wide{grid-column:1/-1}
 
 /* ---- Modern görünüm ---- */
+.searching .grid,.searching .top,.searching .ver{display:none}#hq{margin:4px 0 12px}
+
 .sgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px}
 .stat{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:14px;border-top:4px solid var(--c,var(--ac));min-width:0}
 .stat .sl{font-size:13px;color:var(--mu);font-weight:700}.stat .sv{font-size:20px;font-weight:800;margin:4px 0;overflow-wrap:anywhere}.stat .ss{font-size:12px;color:var(--mu)}
@@ -395,12 +397,12 @@ function bindTabs(){var hb=document.getElementById("hb");if(hb)hb.onclick=functi
 function home(){
   var c=[0,0,0];items.forEach(function(i){c[status(i)[0]]++});var OZ=ozetData();
   var T=[["truck","Sevkiyat",ships.length,function(){slist()},1],["scissors","Kesilenler",c[0],function(){curSec=0;listLimit=60;list()}],["clock","Atölyede",c[1],function(){curSec=1;listLimit=60;list()}],["check","Tamamlananlar",c[2],function(){curSec=2;listLimit=60;list()}],["shirt","Modeller",models.length,function(){mlist()}],["factory","Atölyeciler",ateliers.length,function(){alist()}],["scale","Gramaj",grams.length,function(){glist()}],["chart","Özet",fk(OZ.ws.left)+" adet atölyede",function(){ozet()},1]];
-  var h='<h1>Kesim Takip</h1><div class="top"><button class="sm" id="bk" style="flex:1">'+ico("save")+' Kaydet</button><button class="sm" id="ld" style="flex:1">'+ico("upload")+' Yükle</button></div><div class="grid">';
+  var h='<h1>Kesim Takip</h1><input id="hq" placeholder="Her yerde ara: model, parti no, atölyeci…"><div id="gres" style="display:none"></div><div class="top"><button class="sm" id="bk" style="flex:1">'+ico("save")+' Kaydet</button><button class="sm" id="ld" style="flex:1">'+ico("upload")+' Yükle</button></div><div class="grid">';
   T.forEach(function(t,k){h+='<div class="tile'+(t[4]?' wide':'')+'" data-k="'+k+'"><div class="ic">'+ico(t[0])+'</div><div class="tl">'+t[1]+'</div><div class="tc">'+t[2]+'</div></div>'});
-  h+='</div><div class=\"ver\">Sürüm 6 · <button class=\"lnk\" id=\"upd\">Güncellemeyi denetle</button></div>';
+  h+='</div><div class="ver">Sürüm 7 · <button class="lnk" id="upd">Güncellemeyi denetle</button></div>';
   app.className="wrap";app.innerHTML=h;window.scrollTo(0,0);
-  var ub=document.getElementById("upd");if(ub)ub.onclick=function(){ub.textContent="Güncelleniyor…";window.forceUpdate()};
-  document.getElementById("bk").onclick=doExport;document.getElementById("ld").onclick=function(){sheet("import")};
+  var ub=document.getElementById("upd");if(ub)ub.onclick=function(){ub.textContent="Denetleniyor…";window.forceUpdate(function(){ub.textContent="İnternet yok, güncellenemedi";setTimeout(function(){ub.textContent="Güncellemeyi denetle"},3500)})};
+  var hq=document.getElementById("hq");hq.oninput=function(){gsearch(hq.value)};document.getElementById("bk").onclick=doExport;document.getElementById("ld").onclick=function(){sheet("import")};
   Array.prototype.forEach.call(document.querySelectorAll(".tile"),function(el){el.onclick=function(){T[Number(el.getAttribute("data-k"))][3]()}});
 }
 function list(q){
@@ -598,6 +600,17 @@ function ozet(){var D=ozetData(),h='<div class="top"><button class="hb" id="hb">
   if(!D.late.length)h+='<div class="sub">Atölyede ürün yok.</div>';else{h+='<div class="sub" style="margin:6px 2px">Atölyede en uzun bekleyenler (14 gün ve üstü kırmızı):</div>';D.late.slice(0,5).forEach(function(x){h+='<div class="sum"><span>'+esc(x.i.code)+' · '+esc(x.i.partNo||"")+' · '+esc(x.i.shop||"")+'</span><b style="color:'+(x.days>=14?"#dc2626":"inherit")+'">'+x.days+' gün</b></div>'})}
   app.className="wrap";app.innerHTML=h;window.scrollTo(0,0);bindTabs();
   Array.prototype.forEach.call(document.querySelectorAll("[data-aid]"),function(el){el.onclick=function(){adetail(el.getAttribute("data-aid"))}})}
+function gsearch(q){var box=document.getElementById("gres"),n=normTr(q.trim());app.classList.toggle("searching",!!n);if(!n){box.style.display="none";box.innerHTML="";return}
+  var G=[],lim=8;
+  function grp(title,arr,fn){if(!arr.length)return;var h="<label>"+title+" ("+arr.length+")</label>";arr.slice(0,lim).forEach(function(x){h+=fn(x)});if(arr.length>lim)h+='<div class="sub" style="margin:4px 2px">+'+(arr.length-lim)+" sonuç daha, aramayı daralt</div>";G.push(h)}
+  function card(t,id,title,sub,badge){return'<div class="item" data-gt="'+t+'" data-id="'+esc(id)+'"><div><div class="code">'+esc(title)+'</div><div class="sub">'+sub+"</div></div>"+(badge||"")+"</div>"}
+  grp("Kesimler",items.filter(function(i){return normTr(i.code+" "+(i.partNo||"")+" "+(i.shop||"")).indexOf(n)>-1}),function(i){var s=status(i);return card("k",i.id,i.code,(i.partNo?"Parti "+esc(i.partNo)+" · ":"")+esc(i.qty||0)+" adet"+(i.shop?" · "+esc(i.shop):""),'<span class="badge b'+s[0]+'">'+s[1]+"</span>")});
+  grp("Modeller",models.filter(function(m){return normTr(m.name+" "+(m.note||"")+" "+m.mats.map(function(x){return x.n}).join(" ")).indexOf(n)>-1}),function(m){return card("m",m.id,m.name,m.mats.length+" malzeme"+(m.sizes&&m.sizes.length?" · "+esc(m.sizes.join(", ")):""))});
+  grp("Atölyeciler",ateliers.filter(function(a){return normTr(a.name).indexOf(n)>-1}),function(a){return card("a",a.id,a.name,"Atölyeci kartı")});
+  grp("Gramaj",grams.filter(function(g){return normTr(g.model+" "+(g.note||"")).indexOf(n)>-1}),function(g){return card("g",g.id,g.model,"1 adet: "+gfmt(g.g))});
+  grp("Sevkiyat",ships.filter(function(x){return normTr(x.no+" "+x.shop+" "+x.lines.map(function(l){return l.code+" "+l.partNo}).join(" ")).indexOf(n)>-1}),function(x){return card("s",x.id,x.no+(x.cancelled?" (iptal)":""),fd(x.date)+" · "+esc(x.shop)+" · "+x.lines.length+" kalem")});
+  box.innerHTML=G.length?G.join(""):'<div class="empty">Sonuç yok</div>';box.style.display="block";
+  box.onclick=function(e){var el=e.target.closest("[data-gt]");if(!el)return;var t=el.getAttribute("data-gt"),id=el.getAttribute("data-id");if(t==="k"){var it=items.filter(function(x){return x.id===id})[0];if(it)curSec=status(it)[0];detail(id)}else if(t==="m")mdetail(id);else if(t==="a")adetail(id);else if(t==="g")gdetail(id);else if(t==="s")sview(id)}}
 var SIZES=["2XS","XS","S","M","L","XL","2XL","3XL","4XL","5XL","6XL","7XL","S-M","L-XL"];
 function nextPart(){var y=String(new Date().getFullYear()),m=0;items.forEach(function(x){var p=String(x.partNo||"");if(p.indexOf(y+"-")===0){var n=parseInt(p.slice(5),10);if(n>m)m=n}});return y+"-"+String(m+1).padStart(4,"0")}
 function detail(id){
@@ -641,8 +654,8 @@ open().then(function(d){db=d;return loadAll(d)}).then(function(o){mem=o;
   KEYS.forEach(function(k){if(mem[k]==null){try{var v=window.localStorage.getItem(k);if(v!=null){mem[k]=v;db.transaction("kv","readwrite").objectStore("kv").put(v,k)}}catch(e){}}});
   startApp()}).catch(function(){window.LS=window.localStorage;startApp()});
 })();
-window.forceUpdate=function(){var go=function(){location.reload()},p=[];if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)p.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}));if(window.caches)p.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}));Promise.all(p).then(go,go)};
-if("serviceWorker" in navigator){var had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",function(){if(had&&!window.__rl){window.__rl=1;location.reload()}});window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").then(function(reg){reg.update();document.addEventListener("visibilitychange",function(){if(!document.hidden)reg.update()})}).catch(function(){})})}
+window.forceUpdate=function(done){var ctl=new AbortController(),tm=setTimeout(function(){ctl.abort()},6000);fetch("index.html?t="+Date.now(),{cache:"no-store",signal:ctl.signal}).then(function(r){clearTimeout(tm);if(!r.ok)throw 0;var go=function(){location.reload()},p=[];if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)p.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(x){return x.unregister()}))}));if(window.caches)p.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}));Promise.all(p).then(go,go)}).catch(function(){clearTimeout(tm);done&&done(false)})};
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){})})}
 </script>
 </body>
 </html>
