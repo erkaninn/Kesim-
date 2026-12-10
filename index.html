@@ -356,13 +356,13 @@ function viewImg(src){closeSheet();var s=document.createElement("div");s.id="she
 var grams=[];try{grams=JSON.parse(LS.getItem("gramaj")||"[]")}catch(e){grams=[]}
 function saveG(){try{LS.setItem("gramaj",JSON.stringify(grams))}catch(e){}}
 function gfmt(v){var n=pnum(v);return String(Math.round(n*100)/100).replace(".",",")+" g"}
-function importGrams(d){if(!d||!Array.isArray(d.grams))return;d.grams.forEach(function(x){if(!x||!x.id||!x.model)return;var o={id:String(x.id),model:String(x.model),g:String(x.g==null?"":x.g),note:String(x.note||"")};var k=-1;grams.forEach(function(y,j){if(y.id===o.id)k=j});if(k>-1)grams[k]=o;else grams.push(o)});saveG()}
+function importGrams(d){if(!d||!Array.isArray(d.grams))return;d.grams.forEach(function(x){if(!x||!x.id||!x.model)return;var o={id:String(x.id),model:String(x.model),g:String(x.g==null?"":x.g),date:String(x.date||""),note:String(x.note||"")};var k=-1;grams.forEach(function(y,j){if(y.id===o.id)k=j});if(k>-1)grams[k]=o;else grams.push(o)});saveG()}
 function glist(q){
   q=(q||"").toLowerCase();
   var r=grams.filter(function(x){return (x.model+" "+(x.note||"")).toLowerCase().indexOf(q)>-1});
   var h='<div class="top"><button class="hb" id="hb">'+ico("back")+'</button><h1>Gramaj</h1><button class="plus" id="add">'+ico("plus")+'</button></div>'+tabs(3)+'<input id="gq" placeholder="Model ara" value="'+esc(q)+'"><div class="mlist">';
   if(!r.length)h+='<div class="empty">Henüz gramaj kartı yok.<br>Sağ üstteki + ile ekle.</div>';
-  r.forEach(function(x){h+='<div class="item" data-id="'+x.id+'"><div><div class="code">'+esc(x.model)+'</div><div class="sub">1 adet: '+gfmt(x.g)+'</div>'+(x.note?'<div class="gnote">'+esc(x.note)+'</div>':'')+'</div></div>'});
+  r.forEach(function(x){h+='<div class="item" data-id="'+x.id+'"><div><div class="code">'+esc(x.model)+'</div><div class="sub">1 adet: '+gfmt(x.g)+(x.date?' · '+fd(x.date):'')+'</div>'+(x.note?'<div class="gnote">'+esc(x.note)+'</div>':'')+'</div></div>'});
   h+='</div>';app.className="wrap split";app.innerHTML=h;
   bindTabs();
   document.getElementById("add").onclick=function(){gdetail(null)};
@@ -370,7 +370,7 @@ function glist(q){
   Array.prototype.forEach.call(document.querySelectorAll(".mlist .item"),function(el){el.onclick=function(){gdetail(el.getAttribute("data-id"))}});
 }
 function gdetail(id){
-  var x=grams.filter(function(y){return y.id===id})[0]||{id:"",model:"",g:"",note:""};
+  var x=grams.filter(function(y){return y.id===id})[0]||{id:"",model:"",g:"",note:"",date:todayStr()};
   var used=grams.filter(function(y){return y.id!==id}).map(function(y){return y.model.toLowerCase()});
   var names=models.map(function(m){return m.name}).filter(function(n){return used.indexOf(n.toLowerCase())<0});
   if(x.model&&names.indexOf(x.model)<0)names.unshift(x.model);
@@ -378,7 +378,7 @@ function gdetail(id){
   names.forEach(function(n){h+='<option value="'+esc(n)+'"'+(n===x.model?' selected':'')+'>'+esc(n)+'</option>'});
   h+='</select>';
   if(!models.length)h+='<div class="sub" style="margin-top:6px">Henüz model yok. Önce Modeller sekmesinden model ekle.</div>';
-  h+='<label>1 adet iş gramajı (gram)</label><input id="g_val" type="number" step="any" inputmode="decimal" value="'+esc(x.g)+'"><label>Not</label><textarea id="g_note" rows="4">'+esc(x.note)+'</textarea><button class="btn" id="gsave">Kaydet</button>'+(id?'<button class="btn del" id="gdel">Sil</button>':'');
+  h+='<label>1 adet iş gramajı (gram)</label><input id="g_val" type="number" step="any" inputmode="decimal" value="'+esc(x.g)+'"><label>Gramajın alındığı tarih</label><input id="g_date" type="date" value="'+esc(x.date||"")+'"><label>Not</label><textarea id="g_note" rows="4">'+esc(x.note)+'</textarea><button class="btn" id="gsave">Kaydet</button>'+(id?'<button class="btn del" id="gdel">Sil</button>':'');
   app.className="wrap";app.innerHTML=h;window.scrollTo(0,0);
   document.getElementById("back").onclick=function(){glist()};
   document.getElementById("gsave").onclick=function(){
@@ -386,7 +386,7 @@ function gdetail(id){
     function flash(t){b.textContent=t;setTimeout(function(){b.textContent="Kaydet"},2000)}
     if(!mo){flash("Önce model seç");return}
     if(g<=0){flash("Gramajı yaz");return}
-    var o={id:id||"g"+Date.now(),model:mo,g:String(g),note:document.getElementById("g_note").value.trim()};
+    var o={id:id||"g"+Date.now(),model:mo,g:String(g),date:document.getElementById("g_date").value,note:document.getElementById("g_note").value.trim()};
     if(id)grams=grams.map(function(y){return y.id===id?o:y});else grams.unshift(o);
     saveG();glist();
   };
@@ -399,7 +399,7 @@ function home(){
   var T=[["truck","Sevkiyat",ships.length,function(){slist()},1],["scissors","Kesilenler",c[0],function(){curSec=0;listLimit=60;list()}],["clock","Atölyede",c[1],function(){curSec=1;listLimit=60;list()}],["check","Tamamlananlar",c[2],function(){curSec=2;listLimit=60;list()}],["shirt","Modeller",models.length,function(){mlist()}],["factory","Atölyeciler",ateliers.length,function(){alist()}],["scale","Gramaj",grams.length,function(){glist()}],["chart","Özet",fk(OZ.ws.left)+" adet atölyede",function(){ozet()},1]];
   var h='<h1>Kesim Takip</h1><input id="hq" placeholder="Her yerde ara: model, parti no, atölyeci…"><div id="gres" style="display:none"></div><div class="top"><button class="sm" id="bk" style="flex:1">'+ico("save")+' Kaydet</button><button class="sm" id="ld" style="flex:1">'+ico("upload")+' Yükle</button></div><div class="grid">';
   T.forEach(function(t,k){h+='<div class="tile'+(t[4]?' wide':'')+'" data-k="'+k+'"><div class="ic">'+ico(t[0])+'</div><div class="tl">'+t[1]+'</div><div class="tc">'+t[2]+'</div></div>'});
-  h+='</div><div class="ver">Sürüm 7 · <button class="lnk" id="upd">Güncellemeyi denetle</button></div>';
+  h+='</div><div class="ver">Sürüm 8 · <button class="lnk" id="upd">Güncellemeyi denetle</button></div>';
   app.className="wrap";app.innerHTML=h;window.scrollTo(0,0);
   var ub=document.getElementById("upd");if(ub)ub.onclick=function(){ub.textContent="Denetleniyor…";window.forceUpdate(function(){ub.textContent="İnternet yok, güncellenemedi";setTimeout(function(){ub.textContent="Güncellemeyi denetle"},3500)})};
   var hq=document.getElementById("hq");hq.oninput=function(){gsearch(hq.value)};document.getElementById("bk").onclick=doExport;document.getElementById("ld").onclick=function(){sheet("import")};
@@ -607,7 +607,7 @@ function gsearch(q){var box=document.getElementById("gres"),n=normTr(q.trim());a
   grp("Kesimler",items.filter(function(i){return normTr(i.code+" "+(i.partNo||"")+" "+(i.shop||"")).indexOf(n)>-1}),function(i){var s=status(i);return card("k",i.id,i.code,(i.partNo?"Parti "+esc(i.partNo)+" · ":"")+esc(i.qty||0)+" adet"+(i.shop?" · "+esc(i.shop):""),'<span class="badge b'+s[0]+'">'+s[1]+"</span>")});
   grp("Modeller",models.filter(function(m){return normTr(m.name+" "+(m.note||"")+" "+m.mats.map(function(x){return x.n}).join(" ")).indexOf(n)>-1}),function(m){return card("m",m.id,m.name,m.mats.length+" malzeme"+(m.sizes&&m.sizes.length?" · "+esc(m.sizes.join(", ")):""))});
   grp("Atölyeciler",ateliers.filter(function(a){return normTr(a.name).indexOf(n)>-1}),function(a){return card("a",a.id,a.name,"Atölyeci kartı")});
-  grp("Gramaj",grams.filter(function(g){return normTr(g.model+" "+(g.note||"")).indexOf(n)>-1}),function(g){return card("g",g.id,g.model,"1 adet: "+gfmt(g.g))});
+  grp("Gramaj",grams.filter(function(g){return normTr(g.model+" "+(g.note||"")).indexOf(n)>-1}),function(g){return card("g",g.id,g.model,"1 adet: "+gfmt(g.g)+(g.date?" · "+fd(g.date):""))});
   grp("Sevkiyat",ships.filter(function(x){return normTr(x.no+" "+x.shop+" "+x.lines.map(function(l){return l.code+" "+l.partNo}).join(" ")).indexOf(n)>-1}),function(x){return card("s",x.id,x.no+(x.cancelled?" (iptal)":""),fd(x.date)+" · "+esc(x.shop)+" · "+x.lines.length+" kalem")});
   box.innerHTML=G.length?G.join(""):'<div class="empty">Sonuç yok</div>';box.style.display="block";
   box.onclick=function(e){var el=e.target.closest("[data-gt]");if(!el)return;var t=el.getAttribute("data-gt"),id=el.getAttribute("data-id");if(t==="k"){var it=items.filter(function(x){return x.id===id})[0];if(it)curSec=status(it)[0];detail(id)}else if(t==="m")mdetail(id);else if(t==="a")adetail(id);else if(t==="g")gdetail(id);else if(t==="s")sview(id)}}

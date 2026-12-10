@@ -1,5 +1,5 @@
-KESIM TAKIP - iPhone uygulamasi (surum 7)
+KESIM TAKIP - iPhone uygulamasi (surum 8)
 
 GUNCELLEME: GitHub'da deponu ac -> Add file -> Upload files -> bu klasordeki dosyalarin HEPSINI sec
 -> Commit changes (main'e). Ayni isimli dosyalarin uzerine yazilir. Verilerin silinmez.
-Uygulamada ana ekranin en altindaki "Guncellemeyi denetle" butonuna bas: yeni surum 7yuklenir, verilere dokunmaz.
+Uygulamada ana ekranin en altindaki "Guncellemeyi denetle" butonuna bas: yeni surum 8yuklenir, verilere dokunmaz.
