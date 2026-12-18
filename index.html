@@ -115,7 +115,6 @@ label.chk input{width:22px;height:22px;flex:none;padding:0}
 .pc .pkt,.pc .mono{margin:0 8px 0 0}
 .pki{display:flex;align-items:center;font-weight:600}
 .warn{margin-top:6px;font-size:11px;font-weight:700;color:#dc2626;background:rgba(220,38,38,.12);padding:3px 10px;border-radius:99px}
-#save,#msave,#gsave,#asave,#ssave{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:6}
 
 .searching .grid,.searching .top,.searching .ver{display:none}#hq{margin:4px 0 12px}
 
@@ -425,7 +424,7 @@ function home(){
   var T=[["truck","Sevkiyat",ships.length,function(){slist()},1],["scissors","Kesilenler",c[0],function(){curSec=0;listLimit=60;list()}],["clock","Atölyede",c[1],function(){curSec=1;listLimit=60;list()},0,[(function(){var n=OZ.late.filter(function(x){return x.days>=14}).length;return n?n+" gecikti":""})(),OZ.missing?OZ.missing+" malzeme eksik":""].filter(Boolean).join(" · ")],["check","Tamamlananlar",c[2],function(){curSec=2;listLimit=60;list()}],["shirt","Modeller",models.length,function(){mlist()}],["factory","Atölyeciler",ateliers.length,function(){alist()}],["scale","Gramaj",grams.length,function(){glist()}],["chart","Özet",fk(OZ.ws.left)+" adet atölyede",function(){ozet()},1]];
   var h='<h1>Kesim Takip</h1><input id="hq" placeholder="Her yerde ara: model, parti no, atölyeci…"><div id="gres" style="display:none"></div><div class="top"><button class="sm" id="bk" style="flex:1">'+ico("save")+' Kaydet</button><button class="sm" id="ld" style="flex:1">'+ico("upload")+' Yükle</button></div><div class="grid">';
   T.forEach(function(t,k){h+='<div class="tile'+(t[4]?' wide':'')+'" data-k="'+k+'"><div class="ic">'+ico(t[0])+'</div><div class="tl">'+t[1]+'</div><div class="tc">'+t[2]+'</div>'+(t[5]?'<div class="warn">'+t[5]+'</div>':'')+'</div>'});
-  h+='</div><div class="ver">Sürüm 9 · <button class="lnk" id="upd">Güncellemeyi denetle</button></div>';
+  h+='</div><div class="ver">Sürüm 10 · <button class="lnk" id="upd">Güncellemeyi denetle</button></div>';
   app.className="wrap";app.innerHTML=h;window.scrollTo(0,0);
   var ub=document.getElementById("upd");if(ub)ub.onclick=function(){ub.textContent="Denetleniyor…";window.forceUpdate(function(){ub.textContent="İnternet yok, güncellenemedi";setTimeout(function(){ub.textContent="Güncellemeyi denetle"},3500)})};
   var hq=document.getElementById("hq");hq.oninput=function(){gsearch(hq.value)};document.getElementById("bk").onclick=doExport;document.getElementById("ld").onclick=function(){sheet("import")};
